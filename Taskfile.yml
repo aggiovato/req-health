@@ -59,6 +59,10 @@ tasks:
     dir: apps/web
     cmds: [trunk serve]
 
+  cli:
+    desc: 'Run req-health-check: task cli -- <url> [rules] (task cli -- --help lists them)'
+    cmds: ['cargo run --quiet -p req-health-cli -- {{.CLI_ARGS}}']
+
   # ── Database ─────────────────────────────────────────────────────────────────────────────────
   db:up:
     desc: Start the local PostgreSQL (compose.yaml) and wait until it accepts connections
@@ -130,10 +134,10 @@ tasks:
     desc: Unit and integration tests of the native crates
     cmds: ['cargo test --workspace --exclude {{.WEB}} --locked {{.CLI_ARGS}}']
   build:
-    desc: Release build of the API binary and the panel (apps/web/dist)
+    desc: Release build of the API and CLI binaries and the panel (apps/web/dist)
     run: once
     cmds:
-      - cargo build --release --locked -p req-health-api
+      - cargo build --release --locked -p req-health-api -p req-health-cli
       - task: build:web
   build:web:
     desc: Release build of the panel alone (Trunk, wasm-opt) into apps/web/dist
