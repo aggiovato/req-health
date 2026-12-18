@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>ReqHealth</title>
+    <link data-trunk rel="css" href="style/main.css" />
+    <!--
+      Rust enables these wasm features by default (bulk memory since 1.87, among others);
+      wasm-opt must be told, or it rejects the module.
+    -->
+    <link
+      data-trunk
+      rel="rust"
+      data-wasm-opt="z"
+      data-wasm-opt-params="--enable-bulk-memory --enable-nontrapping-float-to-int --enable-sign-ext --enable-mutable-globals --enable-reference-types --enable-multivalue"
+    />
+  </head>
+  <body></body>
+</html>

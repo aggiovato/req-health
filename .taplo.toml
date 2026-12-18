@@ -1,0 +1,9 @@
+# Taplo formats every TOML file (Cargo manifests and tool configs) the same way.
+exclude = ["target/**", "node_modules/**", "**/dist/**"]
+
+[formatting]
+align_comments = false
+array_auto_collapse = true
+column_width = 100
+indent_string = "  "
+reorder_keys = false

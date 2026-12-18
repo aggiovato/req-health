@@ -1,0 +1,10 @@
+{
+  // leptosfmt formats `view!` markup, then hands the rest of the file to rustfmt.
+  "rust-analyzer.rustfmt.overrideCommand": ["leptosfmt", "--stdin", "--rustfmt"],
+  "rust-analyzer.check.command": "clippy",
+  "rust-analyzer.cargo.allTargets": true,
+  "[rust]": { "editor.formatOnSave": true, "editor.defaultFormatter": "rust-lang.rust-analyzer" },
+  "[toml]": { "editor.formatOnSave": true, "editor.defaultFormatter": "tamasfe.even-better-toml" },
+  "editor.defaultFormatter": "esbenp.prettier-vscode",
+  "files.associations": { "*.css": "css" }
+}

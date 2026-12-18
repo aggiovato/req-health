@@ -1,0 +1,4 @@
+# Formats the markup inside Leptos `view!` macros, which rustfmt leaves untouched.
+max_width = 100
+tab_spaces = 4
+attr_value_brace_style = "WhenRequired"

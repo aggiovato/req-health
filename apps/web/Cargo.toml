@@ -1,0 +1,17 @@
+[package]
+name = "req-health-web"
+description = "ReqHealth panel: Leptos client-side app compiled to WebAssembly and served as static files."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+# Builds for wasm32-unknown-unknown through Trunk (Trunk.toml). Never depends on the API crate,
+# SQLx or the runner: it talks to the backend over HTTP only, through req-health-contracts.
+[dependencies]
+console_error_panic_hook.workspace = true
+leptos.workspace = true
+
+[lints]
+workspace = true

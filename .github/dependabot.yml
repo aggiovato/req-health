@@ -1,0 +1,50 @@
+# Weekly dependency updates, grouped so related crates arrive in one PR; CI is the gate and nothing
+# merges itself. Actions are pinned by SHA and Dependabot moves the pin with its version comment.
+# A release waits 7 days before it is proposed (security updates do not wait).
+# Commits come as `build(deps): …` / `ci(deps): …`; commitlint ignores the bot's commit, and a
+# squash merge gives main a header-only message.
+version: 2
+updates:
+  - package-ecosystem: cargo
+    directory: /
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+    open-pull-requests-limit: 5
+    commit-message:
+      prefix: build
+      include: scope
+    groups:
+      leptos:
+        patterns: ['leptos*', 'console_error_panic_hook', 'wasm-bindgen*', 'web-sys', 'js-sys']
+      http-server:
+        patterns: ['axum*', 'tower*', 'hyper*', 'http*', 'tokio*']
+      data:
+        patterns: ['sqlx*', 'serde*', 'chrono', 'uuid']
+      observability:
+        patterns: ['tracing*']
+
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+    open-pull-requests-limit: 3
+    commit-message:
+      prefix: build
+      include: scope
+    groups:
+      tooling:
+        patterns: ['*']
+
+  - package-ecosystem: github-actions
+    directories: ['/', '/.github/actions/*']
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+    commit-message:
+      prefix: ci
+      include: scope

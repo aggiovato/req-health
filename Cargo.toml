@@ -1,0 +1,63 @@
+# ReqHealth workspace. One version for every crate (released together, see CLAUDE.md → Git).
+# Dependency versions live here; a crate names what it uses with `{ workspace = true }`, so a bump
+# is one line. A dependency enters only with the first code that uses it (cargo-machete checks).
+[workspace]
+resolver = "3"
+members = ["crates/domain", "crates/contracts", "apps/api", "apps/web"]
+# `cargo run` / `cargo test` without `-p` stay on the native crates; the web crate builds for
+# wasm32 through Trunk (`task dev:web`, `task build`).
+default-members = ["crates/domain", "crates/contracts", "apps/api"]
+
+[workspace.package]
+version = "0.0.0"
+edition = "2024"
+rust-version = "1.100"
+repository = "https://github.com/aggiovato/req-health"
+publish = false
+
+[workspace.dependencies]
+# Internal crates join as `req-health-domain = { path = "crates/domain" }` and
+# `req-health-contracts = { path = "crates/contracts" }` with their first user.
+
+# API (native)
+anyhow = "1"
+axum = "0.8.9"
+thiserror = "2"
+tokio = { version = "1.54", features = ["macros", "net", "rt-multi-thread", "signal"] }
+tower-http = { version = "0.7", features = ["trace"] }
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter", "fmt"] }
+
+# Web (wasm32, Leptos CSR)
+console_error_panic_hook = "0.1"
+leptos = { version = "0.8.23", features = ["csr"] }
+
+# Tests
+http-body-util = "0.1"
+tower = { version = "0.5", features = ["util"] }
+
+# Lint levels for every crate (each one opts in with `[lints] workspace = true`). CI runs clippy
+# with `-D warnings`, so a warning here fails the build. A local `#[expect(clippy::…, reason = "…")]`
+# is the way to step out of one, never a blanket `allow`.
+[workspace.lints.rust]
+unsafe_code = "forbid"
+unused_qualifications = "warn"
+
+[workspace.lints.clippy]
+all = { level = "warn", priority = -1 }
+pedantic = { level = "warn", priority = -1 }
+# Pedantic lints that cost more readability than they buy here.
+must_use_candidate = "allow"
+missing_errors_doc = "allow"
+# Restriction lints picked one by one: no panics or debug leftovers in shipped code.
+dbg_macro = "warn"
+todo = "warn"
+unimplemented = "warn"
+unwrap_used = "warn"
+allow_attributes = "warn"
+allow_attributes_without_reason = "warn"
+
+[profile.release]
+lto = "thin"
+codegen-units = 1
+strip = "symbols"

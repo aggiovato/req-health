@@ -1,0 +1,45 @@
+# Rust builds (Cargo.lock and .sqlx/ are versioned: the app's lockfile and SQLx's offline queries)
+target/
+**/dist/
+
+# Node tooling
+node_modules/
+
+# Local environment and secrets (see .env.example)
+.env
+.env.*
+!.env.example
+
+# Local-only documentation (specs, brand references, notes)
+docs/
+
+# Impeccable runtime (PRODUCT.md, DESIGN.md, config.json, design.json and surface briefs are
+# versioned). `**/` because a pattern with an inner slash only matches at the root.
+**/.impeccable/review/
+**/.impeccable/questions/
+**/.impeccable/mocks/
+**/.impeccable/build/
+**/.impeccable/live/
+**/.impeccable/critique/
+**/.impeccable/reference/
+**/.impeccable/config.local.json
+
+# Tests and coverage
+coverage/
+lcov.info
+test-results/
+playwright-report/
+
+# Claude Code local settings
+.claude/settings.local.json
+.claude/scheduled_tasks.lock
+.claude/worktrees/
+CLAUDE.local.md
+
+# Editors and OS
+.idea/
+*.swp
+.DS_Store
+Thumbs.db
+*.log
+.task/

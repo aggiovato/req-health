@@ -1,0 +1,7 @@
+# The exact toolchain for local work and CI (rustup installs it on first use). Bump it on purpose,
+# in its own change, together with `rust-version` in Cargo.toml when a newer feature is needed.
+[toolchain]
+channel = "1.100.1"
+components = ["clippy", "rustfmt"]
+targets = ["wasm32-unknown-unknown"]
+profile = "minimal"

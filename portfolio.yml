@@ -1,0 +1,8 @@
+# What aggiovato/portfolio shows about ReqHealth, sent when a new version is released
+# (ci.yml → release → portfolio). Only facts that do not depend on the language; the version and
+# its day are added by the workflow.
+# Contract: https://github.com/aggiovato/portfolio/blob/main/.github/workflows/project-release.yml
+slug: req-health # the case study it updates
+status: prototype # active | completed | prototype | paused
+links:
+  code: https://github.com/aggiovato/req-health

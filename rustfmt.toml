@@ -1,0 +1,7 @@
+# Stable rustfmt options only (the toolchain is stable). Inside `view!` leptosfmt formats first
+# (leptosfmt.toml), then rustfmt formats the rest of the file.
+edition = "2024"
+style_edition = "2024"
+max_width = 100
+use_field_init_shorthand = true
+use_try_shorthand = true

@@ -1,0 +1,15 @@
+[package]
+name = "req-health-contracts"
+description = "Serializable request and response types of the ReqHealth REST API (/api/v1) and its SSE events."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+# Compiles for native and wasm32: plain data and serde only, never credentials, database or runner
+# types.
+[dependencies]
+
+[lints]
+workspace = true

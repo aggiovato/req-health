@@ -1,0 +1,13 @@
+# Trunk builds the panel (index.html → dist/) and, in development, proxies /api to the backend so
+# the browser sees one origin, as it will behind the production proxy.
+[build]
+target = "index.html"
+dist = "dist"
+
+[serve]
+addresses = ["127.0.0.1"]
+port = 8080
+open = false
+
+[[proxy]]
+backend = "http://127.0.0.1:3000/api/"
