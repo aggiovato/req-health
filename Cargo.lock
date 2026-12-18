@@ -1327,6 +1327,11 @@ version = "0.0.0"
 [[package]]
 name = "req-health-domain"
 version = "0.0.0"
+dependencies = [
+ "serde_json",
+ "thiserror 2.0.21",
+ "url",
+]
 
 [[package]]
 name = "req-health-web"

@@ -19,6 +19,10 @@ publish = false
 # Internal crates join as `req-health-domain = { path = "crates/domain" }` and
 # `req-health-contracts = { path = "crates/contracts" }` with their first user.
 
+# Domain (pure)
+serde_json = "1"
+url = "2.5"
+
 # API (native)
 anyhow = "1"
 axum = "0.8.9"
