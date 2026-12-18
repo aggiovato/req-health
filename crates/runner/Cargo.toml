@@ -1,0 +1,20 @@
+[package]
+name = "req-health-runner"
+description = "Executes a check's HTTP request within explicit limits and reports what it observed."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[dependencies]
+req-health-domain.workspace = true
+reqwest.workspace = true
+thiserror.workspace = true
+tokio.workspace = true
+
+[dev-dependencies]
+axum.workspace = true
+
+[lints]
+workspace = true
