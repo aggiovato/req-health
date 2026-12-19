@@ -71,6 +71,9 @@ fn target_message(error: &TargetError) -> String {
             format!("solo se pueden comprobar URLs http o https, no {scheme:?}")
         }
         TargetError::MissingHost => "la URL no tiene host".to_owned(),
+        TargetError::Credentials => {
+            "la URL no puede llevar usuario ni contraseña (user:pass@host)".to_owned()
+        }
     }
 }
 

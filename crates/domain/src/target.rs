@@ -17,6 +17,9 @@ pub enum TargetError {
     UnsupportedScheme(String),
     #[error("the URL has no host")]
     MissingHost,
+    /// `user:password@host`: a check's URL is stored and shown, so it never carries credentials.
+    #[error("the URL must not carry a user or password")]
+    Credentials,
 }
 
 impl TargetUrl {
@@ -29,6 +32,9 @@ impl TargetUrl {
         }
         if url.host_str().is_none_or(str::is_empty) {
             return Err(TargetError::MissingHost);
+        }
+        if !url.username().is_empty() || url.password().is_some() {
+            return Err(TargetError::Credentials);
         }
         Ok(Self(url))
     }
@@ -83,6 +89,18 @@ mod tests {
     fn accepts_http_and_https() {
         assert!(TargetUrl::parse("http://127.0.0.1:3000/health").is_ok());
         assert!(TargetUrl::parse(" https://api.example.com/products ").is_ok());
+    }
+
+    #[test]
+    fn rejects_credentials_in_the_url() {
+        assert_eq!(
+            TargetUrl::parse("https://admin:s3cret@api.example.com/"),
+            Err(TargetError::Credentials)
+        );
+        assert_eq!(
+            TargetUrl::parse("https://token@api.example.com/"),
+            Err(TargetError::Credentials)
+        );
     }
 
     #[test]
