@@ -5,4 +5,4 @@ allow-dbg-in-tests = true
 # Long functions are where layers start to blur: split before this.
 too-many-lines-threshold = 80
 # Product names that are not code, so doc comments need no backticks around them.
-doc-valid-idents = ["ReqHealth", ".."]
+doc-valid-idents = ["ReqHealth", "SQLx", ".."]

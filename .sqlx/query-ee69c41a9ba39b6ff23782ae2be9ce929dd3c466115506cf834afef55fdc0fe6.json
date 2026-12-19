@@ -1,0 +1,12 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE check_runs SET status = 'interrupted', finished_at = now()\n             WHERE status = 'running'",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": []
+    },
+    "nullable": []
+  },
+  "hash": "ee69c41a9ba39b6ff23782ae2be9ce929dd3c466115506cf834afef55fdc0fe6"
+}

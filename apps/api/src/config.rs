@@ -10,6 +10,8 @@ const DEFAULT_BIND_ADDR: &str = "127.0.0.1:3000";
 #[derive(Debug, Clone)]
 pub struct Config {
     pub bind_addr: SocketAddr,
+    /// PostgreSQL connection string (`DATABASE_URL`). Never logged: it holds the password.
+    pub database_url: String,
 }
 
 /// A configuration value that cannot be used.
@@ -17,6 +19,8 @@ pub struct Config {
 pub enum ConfigError {
     #[error("REQ_HEALTH_BIND must be an address like 127.0.0.1:3000, got {value:?}")]
     InvalidBindAddr { value: String },
+    #[error("DATABASE_URL is required (see .env.example)")]
+    MissingDatabaseUrl,
 }
 
 impl Config {
@@ -31,7 +35,13 @@ impl Config {
         let bind_addr = value
             .parse()
             .map_err(|_| ConfigError::InvalidBindAddr { value })?;
-        Ok(Self { bind_addr })
+        let database_url = lookup("DATABASE_URL")
+            .filter(|url| !url.trim().is_empty())
+            .ok_or(ConfigError::MissingDatabaseUrl)?;
+        Ok(Self {
+            bind_addr,
+            database_url,
+        })
     }
 }
 
@@ -39,15 +49,28 @@ impl Config {
 mod tests {
     use super::*;
 
+    fn with_database(key: &str) -> Option<String> {
+        (key == "DATABASE_URL").then(|| "postgres://localhost/req_health".to_owned())
+    }
+
     #[test]
     fn defaults_to_loopback() {
-        let config = Config::from_lookup(|_| None).unwrap();
+        let config = Config::from_lookup(with_database).unwrap();
         assert_eq!(config.bind_addr.to_string(), DEFAULT_BIND_ADDR);
     }
 
     #[test]
     fn rejects_an_address_without_port() {
-        let result = Config::from_lookup(|_| Some("localhost".to_owned()));
+        let result = Config::from_lookup(|key| match key {
+            "REQ_HEALTH_BIND" => Some("localhost".to_owned()),
+            _ => with_database(key),
+        });
         assert!(matches!(result, Err(ConfigError::InvalidBindAddr { .. })));
+    }
+
+    #[test]
+    fn requires_a_database_url() {
+        let result = Config::from_lookup(|_| None);
+        assert!(matches!(result, Err(ConfigError::MissingDatabaseUrl)));
     }
 }

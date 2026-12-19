@@ -1,0 +1,210 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT id, check_id, check_revision,\n                      definition AS \"definition: Json<CheckDefinition>\",\n                      trigger, status, requested_at, started_at, finished_at, outcome,\n                      warnings, http_status, duration_us, failure_kind, failure_detail,\n                      results AS \"results: Json<Vec<AssertionResultSpec>>\"\n               FROM check_runs\n               WHERE check_id = $1 AND ($2::uuid IS NULL OR id < $2)\n               ORDER BY id DESC\n               LIMIT $3",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "check_runs",
+            "name": "id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "check_id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "check_runs",
+            "name": "check_id"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "check_revision",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "check_runs",
+            "name": "check_revision"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "definition: Json<CheckDefinition>",
+        "type_info": "Jsonb",
+        "origin": {
+          "Table": {
+            "table": "check_runs",
+            "name": "definition"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "trigger",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "check_runs",
+            "name": "trigger"
+          }
+        }
+      },
+      {
+        "ordinal": 5,
+        "name": "status",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "check_runs",
+            "name": "status"
+          }
+        }
+      },
+      {
+        "ordinal": 6,
+        "name": "requested_at",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "check_runs",
+            "name": "requested_at"
+          }
+        }
+      },
+      {
+        "ordinal": 7,
+        "name": "started_at",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "check_runs",
+            "name": "started_at"
+          }
+        }
+      },
+      {
+        "ordinal": 8,
+        "name": "finished_at",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "check_runs",
+            "name": "finished_at"
+          }
+        }
+      },
+      {
+        "ordinal": 9,
+        "name": "outcome",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "check_runs",
+            "name": "outcome"
+          }
+        }
+      },
+      {
+        "ordinal": 10,
+        "name": "warnings",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "check_runs",
+            "name": "warnings"
+          }
+        }
+      },
+      {
+        "ordinal": 11,
+        "name": "http_status",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "check_runs",
+            "name": "http_status"
+          }
+        }
+      },
+      {
+        "ordinal": 12,
+        "name": "duration_us",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "check_runs",
+            "name": "duration_us"
+          }
+        }
+      },
+      {
+        "ordinal": 13,
+        "name": "failure_kind",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "check_runs",
+            "name": "failure_kind"
+          }
+        }
+      },
+      {
+        "ordinal": 14,
+        "name": "failure_detail",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "check_runs",
+            "name": "failure_detail"
+          }
+        }
+      },
+      {
+        "ordinal": 15,
+        "name": "results: Json<Vec<AssertionResultSpec>>",
+        "type_info": "Jsonb",
+        "origin": {
+          "Table": {
+            "table": "check_runs",
+            "name": "results"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Int8"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true
+    ]
+  },
+  "hash": "152ee5b7150e722b2870da8b9ab5e0c430e1169cf3184cb482b74a27c1f6834b"
+}

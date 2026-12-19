@@ -131,7 +131,7 @@ tasks:
 
   # ── Test and build ───────────────────────────────────────────────────────────────────────────
   test:
-    desc: Unit and integration tests of the native crates
+    desc: Unit and integration tests of the native crates (the API's need the database, `task db:up`)
     cmds: ['cargo test --workspace --exclude {{.WEB}} --locked {{.CLI_ARGS}}']
   build:
     desc: Release build of the API and CLI binaries and the panel (apps/web/dist)
