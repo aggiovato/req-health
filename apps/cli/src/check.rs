@@ -5,9 +5,10 @@ use std::time::Duration;
 
 use req_health_domain::{
     assertion::{
-        Assertion, AssertionError, AssertionKind, JsonPointer, JsonType, LatencyThreshold,
-        StatusSet,
+        Assertion, AssertionError, AssertionKind, AssertionSet, JsonPointer, JsonType,
+        LatencyThreshold, StatusSet,
     },
+    definition::Definition,
     target::{HttpMethod, Target, TargetError, TargetUrl},
 };
 use req_health_runner::Limits;
@@ -18,8 +19,7 @@ use crate::args::{Args, MethodArg};
 /// Everything one run of the CLI needs.
 #[derive(Debug)]
 pub struct Check {
-    pub target: Target,
-    pub assertions: Vec<Assertion>,
+    pub definition: Definition,
     pub limits: Limits,
 }
 
@@ -57,8 +57,10 @@ impl TryFrom<Args> for Check {
             ..Limits::default()
         };
         Ok(Self {
-            target,
-            assertions: assertions_of(&args)?,
+            definition: Definition {
+                target,
+                assertions: assertions_of(&args)?,
+            },
             limits,
         })
     }
@@ -88,6 +90,10 @@ fn assertion_message(error: &AssertionError) -> String {
         AssertionError::UnknownJsonType(name) => {
             format!("{name:?} no es un tipo JSON (null, boolean, number, string, array, object)")
         }
+        AssertionError::NoAssertions => "indica al menos una regla".to_owned(),
+        AssertionError::TooManyAssertions { max } => {
+            format!("una comprobación admite como mucho {max} reglas")
+        }
     }
 }
 
@@ -98,11 +104,15 @@ fn method_of(method: MethodArg) -> HttpMethod {
     }
 }
 
-/// The assertions in a stable order: status, JSON, fields, types, values, latency.
-fn assertions_of(args: &Args) -> Result<Vec<Assertion>, CheckError> {
-    let mut assertions = vec![Assertion::required(AssertionKind::StatusIn(
-        StatusSet::new(args.status.iter().copied())?,
-    ))];
+/// The assertions in a stable order: status, JSON, fields, types, values, latency. The status rule
+/// is always there: the codes given, or the domain's default.
+fn assertions_of(args: &Args) -> Result<AssertionSet, CheckError> {
+    let status = if args.status.is_empty() {
+        StatusSet::default()
+    } else {
+        StatusSet::new(args.status.iter().copied())?
+    };
+    let mut assertions = vec![Assertion::required(AssertionKind::StatusIn(status))];
     if args.json {
         assertions.push(Assertion::required(AssertionKind::BodyIsJson));
     }
@@ -140,7 +150,7 @@ fn assertions_of(args: &Args) -> Result<Vec<Assertion>, CheckError> {
             millis,
         )?)));
     }
-    Ok(assertions)
+    Ok(AssertionSet::new(assertions)?)
 }
 
 /// Splits `POINTER=VALUE` at the first `=` (a pointer never contains one unescaped).
@@ -172,10 +182,10 @@ mod tests {
     #[test]
     fn defaults_to_a_get_expecting_200() {
         let check = check(&["https://api.example.com/products"]).unwrap();
-        assert_eq!(check.target.method, HttpMethod::Get);
+        assert_eq!(check.definition.target.method, HttpMethod::Get);
         assert_eq!(
-            check.assertions,
-            vec![Assertion::required(AssertionKind::StatusIn(
+            check.definition.assertions.as_slice(),
+            [Assertion::required(AssertionKind::StatusIn(
                 StatusSet::new([200]).unwrap()
             ))]
         );
@@ -202,16 +212,17 @@ mod tests {
         ])
         .unwrap();
 
-        assert_eq!(check.assertions.len(), 7);
+        let assertions = check.definition.assertions.as_slice();
+        assert_eq!(assertions.len(), 7);
         assert_eq!(
-            check.assertions[4].kind,
+            assertions[4].kind,
             AssertionKind::FieldEquals {
                 pointer: JsonPointer::try_from("/meta/page").unwrap(),
                 expected: json!(1),
             }
         );
         assert_eq!(
-            check.assertions[6].severity,
+            assertions[6].severity,
             req_health_domain::assertion::Severity::Warning
         );
     }

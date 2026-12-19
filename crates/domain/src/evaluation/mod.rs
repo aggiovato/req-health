@@ -63,6 +63,17 @@ pub enum Outcome {
     Error(FailureKind),
 }
 
+impl Outcome {
+    /// The outcome's name, without its details (`passed`, `failed`, `error`).
+    pub fn as_str(self) -> &'static str {
+        match self {
+            Self::Passed { .. } => "passed",
+            Self::Failed => "failed",
+            Self::Error(_) => "error",
+        }
+    }
+}
+
 /// Evaluates `assertions` against what was observed.
 pub fn evaluate(assertions: &[Assertion], observation: &Observation) -> Evaluation {
     match observation {

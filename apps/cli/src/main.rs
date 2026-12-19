@@ -34,11 +34,11 @@ async fn main() -> ExitCode {
         }
     };
 
-    let observation = runner.observe(&check.target).await;
-    let evaluation = evaluate(&check.assertions, &observation);
+    let observation = runner.observe(&check.definition.target).await;
+    let evaluation = evaluate(check.definition.assertions.as_slice(), &observation);
     print!(
         "{}",
-        report::render(&check.target, &observation, &evaluation)
+        report::render(&check.definition.target, &observation, &evaluation)
     );
     exit::for_outcome(evaluation.outcome)
 }
