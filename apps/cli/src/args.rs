@@ -36,14 +36,13 @@ pub struct Args {
     )]
     pub method: MethodArg,
 
-    /// Allowed status codes; always present, so every check has a status rule.
+    /// Allowed status codes. Empty means the domain's default (200), so every check has a status
+    /// rule.
     #[arg(
         short,
         long,
         value_name = "CÓDIGOS",
         value_delimiter = ',',
-        default_value = "200",
-        hide_default_value = true,
         help = "Códigos de estado permitidos, separados por comas (por defecto 200)"
     )]
     pub status: Vec<u16>,

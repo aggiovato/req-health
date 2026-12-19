@@ -5,12 +5,13 @@ use std::error::Error as _;
 use req_health_domain::observation::FailureKind;
 
 /// The category of a request error. reqwest exposes timeouts and connection errors directly; DNS
-/// and TLS problems only show in the error's source chain, so it is searched for them.
+/// and TLS problems only show in the error's causes, so they are searched for them. Only the
+/// causes: reqwest's own message carries the URL, whose host or path may contain «tls».
 pub(crate) fn classify(error: &reqwest::Error) -> FailureKind {
     if error.is_timeout() {
         return FailureKind::Timeout;
     }
-    let chain = source_chain(error).to_ascii_lowercase();
+    let chain = causes(error).to_ascii_lowercase();
     if chain.contains("dns error") || chain.contains("failed to lookup address") {
         FailureKind::Dns
     } else if chain.contains("certificate") || chain.contains("tls") || chain.contains("handshake")
@@ -29,10 +30,22 @@ pub(crate) fn describe(error: reqwest::Error) -> String {
 }
 
 fn source_chain(error: &reqwest::Error) -> String {
-    let mut text = error.to_string();
+    let causes = causes(error);
+    if causes.is_empty() {
+        error.to_string()
+    } else {
+        format!("{error}: {causes}")
+    }
+}
+
+/// The error's causes, without the error itself, joined by `: `.
+fn causes(error: &reqwest::Error) -> String {
+    let mut text = String::new();
     let mut source = error.source();
     while let Some(cause) = source {
-        text.push_str(": ");
+        if !text.is_empty() {
+            text.push_str(": ");
+        }
         text.push_str(&cause.to_string());
         source = cause.source();
     }

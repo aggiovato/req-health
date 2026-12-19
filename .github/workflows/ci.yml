@@ -2,8 +2,8 @@ name: CI
 
 # One entry point for every change:
 #   workspace → Prettier, taplo and, on PRs, every commit message (commitlint)
-#   rust      → rustfmt + leptosfmt, clippy (native and wasm32) with zero warnings, tests,
-#               cargo-deny and cargo-machete
+#   rust      → rustfmt + leptosfmt, clippy (native and wasm32) with zero warnings, tests (with a
+#               PostgreSQL service for the API's), cargo-deny and cargo-machete
 #   web       → release build of the Leptos panel with Trunk
 #   ci        → the one check branch protection requires: green when every job passed
 #   release   → on main only, once CI is green: when main holds a version not tagged yet (a release
@@ -58,6 +58,21 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     if: github.event_name == 'push' || !github.event.pull_request.draft
+    # The API's endpoint tests (`#[sqlx::test]`) create a throwaway database per test on this server.
+    # Queries still compile offline (SQLX_OFFLINE), against .sqlx/.
+    services:
+      postgres:
+        image: postgres:18-alpine
+        env:
+          POSTGRES_USER: req_health
+          POSTGRES_PASSWORD: req_health
+          POSTGRES_DB: req_health
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U req_health -d req_health"
+          --health-interval 2s --health-timeout 3s --health-retries 15
+    env:
+      DATABASE_URL: postgres://req_health:req_health@localhost:5432/req_health
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: ./.github/actions/setup-rust

@@ -77,6 +77,43 @@ pub enum AssertionError {
     ZeroThreshold,
     #[error("{0:?} is not a JSON type (null, boolean, number, string, array, object)")]
     UnknownJsonType(String),
+    #[error("a check needs at least one rule")]
+    NoAssertions,
+    #[error("a check may hold at most {max} rules")]
+    TooManyAssertions { max: usize },
+}
+
+/// The rules of one check, in order: at least one, at most [`AssertionSet::MAX`]. Without rules
+/// given, a check expects a successful status (`Default`, the 200 of [`StatusSet::default`]).
+#[derive(Debug, Clone, PartialEq)]
+pub struct AssertionSet(Vec<Assertion>);
+
+impl AssertionSet {
+    /// The most rules one check may hold, so a run's report stays readable.
+    pub const MAX: usize = 20;
+
+    pub fn new(assertions: Vec<Assertion>) -> Result<Self, AssertionError> {
+        if assertions.is_empty() {
+            return Err(AssertionError::NoAssertions);
+        }
+        if assertions.len() > Self::MAX {
+            return Err(AssertionError::TooManyAssertions { max: Self::MAX });
+        }
+        Ok(Self(assertions))
+    }
+
+    pub fn as_slice(&self) -> &[Assertion] {
+        &self.0
+    }
+}
+
+impl Default for AssertionSet {
+    /// One required rule: the status is 200.
+    fn default() -> Self {
+        Self(vec![Assertion::required(AssertionKind::StatusIn(
+            StatusSet::default(),
+        ))])
+    }
 }
 
 /// A non-empty set of HTTP status codes, sorted and without duplicates.
@@ -103,6 +140,13 @@ impl StatusSet {
 
     pub fn codes(&self) -> &[u16] {
         &self.0
+    }
+}
+
+impl Default for StatusSet {
+    /// `200`: what a check expects when no status is given (the CLI and the API alike).
+    fn default() -> Self {
+        Self(vec![200])
     }
 }
 
@@ -248,6 +292,30 @@ mod tests {
         assert_eq!("Array".parse::<JsonType>(), Ok(JsonType::Array));
         assert_eq!("bool".parse::<JsonType>(), Ok(JsonType::Boolean));
         assert!("list".parse::<JsonType>().is_err());
+    }
+
+    #[test]
+    fn an_assertion_set_holds_one_to_twenty_rules() {
+        let json = || Assertion::required(AssertionKind::BodyIsJson);
+        assert_eq!(AssertionSet::new(vec![]), Err(AssertionError::NoAssertions));
+        assert!(AssertionSet::new(vec![json(); AssertionSet::MAX]).is_ok());
+        assert_eq!(
+            AssertionSet::new(vec![json(); AssertionSet::MAX + 1]),
+            Err(AssertionError::TooManyAssertions {
+                max: AssertionSet::MAX
+            })
+        );
+    }
+
+    #[test]
+    fn the_default_set_expects_200() {
+        let set = AssertionSet::default();
+        assert_eq!(
+            set.as_slice(),
+            [Assertion::required(AssertionKind::StatusIn(
+                StatusSet::new([200]).unwrap()
+            ))]
+        );
     }
 
     #[test]

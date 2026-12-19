@@ -39,7 +39,7 @@ process) and a Leptos 0.8 panel compiled to WebAssembly. A personal tool first, 
 | `task deps`                        | cargo-deny (advisories, licences, bans, sources) + cargo-machete       |
 | `task lint`                        | `clippy` + `deps`                                                      |
 | `task cli -- <url> [rules]`        | Run `req-health-check` (`task cli -- --help` lists the rules)          |
-| `task test`                        | Tests of the native crates                                             |
+| `task test`                        | Tests of the native crates (the API's need `task db:up`)               |
 | `task build` / `build:web`         | Release API binary + Trunk build of the panel (`build:web` alone)      |
 | `task shots`                       | Impeccable screenshots of the running panel (desktop, tablet, phone)   |
 | `task check`                       | `fmt-check`, `lint`, `test`, `build`, in CI order                      |

@@ -1,7 +1,9 @@
 //! What the runner saw: either a response or a transport failure. Never both, never neither, so
 //! a run cannot claim a status code it did not receive.
 
-use std::time::Duration;
+use std::{str::FromStr, time::Duration};
+
+use crate::name::UnknownName;
 
 /// The result of one HTTP operation against a target.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -53,4 +55,52 @@ pub enum FailureKind {
     BodyTooLarge,
     /// Any other failure of the HTTP operation.
     Other,
+}
+
+impl FailureKind {
+    pub fn as_str(self) -> &'static str {
+        match self {
+            Self::Timeout => "timeout",
+            Self::Dns => "dns",
+            Self::Connection => "connection",
+            Self::Tls => "tls",
+            Self::BodyTooLarge => "body_too_large",
+            Self::Other => "other",
+        }
+    }
+}
+
+impl FromStr for FailureKind {
+    type Err = UnknownName;
+
+    fn from_str(name: &str) -> Result<Self, Self::Err> {
+        match name {
+            "timeout" => Ok(Self::Timeout),
+            "dns" => Ok(Self::Dns),
+            "connection" => Ok(Self::Connection),
+            "tls" => Ok(Self::Tls),
+            "body_too_large" => Ok(Self::BodyTooLarge),
+            "other" => Ok(Self::Other),
+            _ => Err(UnknownName(name.to_owned())),
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn failure_kind_names_round_trip() {
+        for kind in [
+            FailureKind::Timeout,
+            FailureKind::Dns,
+            FailureKind::Connection,
+            FailureKind::Tls,
+            FailureKind::BodyTooLarge,
+            FailureKind::Other,
+        ] {
+            assert_eq!(kind.as_str().parse::<FailureKind>(), Ok(kind));
+        }
+    }
 }

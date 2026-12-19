@@ -1,0 +1,21 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE check_runs\n               SET status = 'completed', finished_at = now(), outcome = $2, warnings = $3,\n                   http_status = $4, duration_us = $5, failure_kind = $6, failure_detail = $7,\n                   results = $8\n               WHERE id = $1 AND status = 'running'",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Text",
+        "Int4",
+        "Int4",
+        "Int8",
+        "Text",
+        "Text",
+        "Jsonb"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "c2da578781477905aafaab0ed8c33783391204fa9f9ad26eb81b5a7274d96388"
+}

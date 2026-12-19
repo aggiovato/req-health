@@ -84,8 +84,11 @@ async fn a_refused_connection_is_a_connection_failure() {
         .local_addr()
         .unwrap()
         .port();
+    // The path holds words of TLS errors: the category comes from the error, not from the URL.
     let observation = runner()
-        .observe(&target(&format!("http://127.0.0.1:{port}/")))
+        .observe(&target(&format!(
+            "http://127.0.0.1:{port}/tls/certificate/handshake"
+        )))
         .await;
     assert!(matches!(observation, Observation::Failure(f) if f.kind == FailureKind::Connection));
 }

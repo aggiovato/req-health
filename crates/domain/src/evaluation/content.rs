@@ -73,11 +73,34 @@ pub(super) fn judge_equals(
     expected: &Value,
 ) -> Verdict {
     match body.field(pointer) {
-        Ok(value) if value == expected => Verdict::Passed,
+        Ok(value) if same_json(value, expected) => Verdict::Passed,
         Ok(value) => Verdict::Failed(Mismatch::ValueMismatch {
             actual: value.clone(),
         }),
         Err(mismatch) => Verdict::Failed(mismatch),
+    }
+}
+
+/// JSON equality with numbers compared by value: JSON does not tell `1` from `1.0`, but
+/// `serde_json::Number` does. Integers are compared exactly; any float makes it an `f64` comparison.
+fn same_json(actual: &Value, expected: &Value) -> bool {
+    match (actual, expected) {
+        (Value::Number(a), Value::Number(b)) => {
+            match (a.as_i64(), b.as_i64(), a.as_u64(), b.as_u64()) {
+                (Some(a), Some(b), _, _) => a == b,
+                (_, _, Some(a), Some(b)) => a == b,
+                _ => a.as_f64() == b.as_f64(),
+            }
+        }
+        (Value::Array(a), Value::Array(b)) => {
+            a.len() == b.len() && a.iter().zip(b).all(|(a, b)| same_json(a, b))
+        }
+        (Value::Object(a), Value::Object(b)) => {
+            a.len() == b.len()
+                && a.iter()
+                    .all(|(key, a)| b.get(key).is_some_and(|b| same_json(a, b)))
+        }
+        _ => actual == expected,
     }
 }
 
@@ -89,6 +112,27 @@ mod tests {
 
     fn pointer(path: &str) -> JsonPointer {
         JsonPointer::try_from(path).unwrap()
+    }
+
+    #[test]
+    fn equal_numbers_match_however_they_are_written() {
+        let body = JsonBody::new(br#"{"page": 1.0, "ids": [1, 2.0], "meta": {"size": 20}}"#);
+        assert_eq!(
+            judge_equals(&body, &pointer("/page"), &json!(1)),
+            Verdict::Passed
+        );
+        assert_eq!(
+            judge_equals(&body, &pointer("/ids"), &json!([1.0, 2])),
+            Verdict::Passed
+        );
+        assert_eq!(
+            judge_equals(&body, &pointer("/meta"), &json!({ "size": 20.0 })),
+            Verdict::Passed
+        );
+        assert!(matches!(
+            judge_equals(&body, &pointer("/page"), &json!(1.5)),
+            Verdict::Failed(Mismatch::ValueMismatch { .. })
+        ));
     }
 
     #[test]

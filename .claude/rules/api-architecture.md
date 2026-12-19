@@ -46,8 +46,9 @@ features/<feature>/
   models.rs               records and value types of the feature
   mappers.rs              records ↔ contract types (when there is more than a field copy)
   errors.rs               the feature's error enum (`thiserror`), converted into `AppError`
-runner/                   queueing and concurrency around `req-health-runner` (the HTTP part
-                          — limits, timeout, body cap, measurement — is that crate)
+execution/                capacity around `req-health-runner`: how many HTTP operations run at
+                          once (the request itself — timeout, body cap, measurement — is that
+                          crate, which observes and never judges)
 scheduler/                due checks → queued runs; recovery after restart
 events/                   SSE fan-out (broadcast), event types from `contracts`
 ```
@@ -66,8 +67,10 @@ AppError>`. No SQL, no business rule, no `reqwest`.
 - **Services** receive their dependencies (repositories, clock, runner handle) as fields set in
   `state.rs`. They return the feature's error type; they never build HTTP responses.
 - **Repositories** are traits when a service needs a second implementation (an in-memory fake for
-  its unit tests) — that is the default for features with rules. A pure lookup used once may call
-  SQLx from the service's module without a trait; say why in a comment.
+  its unit tests) — that is the default for features with rules. Services are generic over them
+  (`RunService<R, C, P>`), not `Arc<dyn …>`: async trait methods are not object-safe and a generic
+  needs no extra crate. A pure lookup used once may call SQLx from the service's module without a
+  trait; say why in a comment.
 - **Errors**: `thiserror` in library code, `anyhow` only in `main.rs` and binaries. Every
   `AppError` has a stable `code` (`CHECK_DISABLED`) and maps to one status. A failed check of a
   monitored API is data in a `CheckRun`, never a 5xx of ReqHealth.
@@ -75,7 +78,8 @@ AppError>`. No SQL, no business rule, no `reqwest`.
 ## SQL and SQLx
 
 - Migrations in `apps/api/migrations/` (`task db:migration -- <name>`), reversible, never edited
-  once merged. Timestamps are `timestamptz`, stored in UTC.
+  once merged. Timestamps are `timestamptz`, stored in UTC, read as `time::OffsetDateTime`
+  (chrono is unmaintained).
 - Prefer the checked macros (`query_as!`); run `task db:prepare` and commit `.sqlx/` with the
   change (CI builds with `SQLX_OFFLINE=true`). Dynamic SQL goes through `QueryBuilder`, never string
   concatenation.
