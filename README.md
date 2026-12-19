@@ -35,6 +35,37 @@ It prints one line per rule and exits with 0 (passed, warnings allowed), 1 (fail
 arguments) or 3 (no usable response: timeout, DNS, connection, TLS, body too large).
 `task cli -- --help` lists every rule.
 
+## The API
+
+`task dev:api` (or `task dev`) serves it on http://127.0.0.1:3000; it applies pending migrations
+on start. Everything is under `/api/v1`:
+
+| Method | Path                    | What it does                                      |
+| ------ | ----------------------- | ------------------------------------------------- |
+| GET    | `/projects`             | List projects                                     |
+| POST   | `/projects`             | Create a project                                  |
+| GET    | `/projects/{id}`        | Read a project                                    |
+| PATCH  | `/projects/{id}`        | Rename, describe, archive or restore it           |
+| GET    | `/projects/{id}/checks` | List a project's checks                           |
+| POST   | `/projects/{id}/checks` | Create a check (method, URL, rules)               |
+| GET    | `/checks/{id}`          | Read a check                                      |
+| PATCH  | `/checks/{id}`          | Edit, enable or disable it (new revision on edit) |
+| POST   | `/checks/{id}/runs`     | Queue a run: `202` at once, then follow the run   |
+| GET    | `/checks/{id}/runs`     | History, newest first (`?limit=&before=`)         |
+| GET    | `/runs/{id}`            | A run's status and, once completed, its result    |
+
+```sh
+curl -X POST localhost:3000/api/v1/projects/$PROJECT/checks -H 'content-type: application/json' \
+  -d '{"name":"Products","url":"https://api.example.com/products",
+       "assertions":[{"type":"status_in","codes":[200]},
+                     {"type":"field_type","pointer":"/data","expected":"array"},
+                     {"type":"max_duration","max_ms":500,"severity":"warning"}]}'
+```
+
+A failure of the monitored API is part of the run's result, never an error of ReqHealth. Errors
+of ReqHealth itself are `{ "error": { "code": "CHECK_DISABLED", "message": "…" } }`. `/health`
+answers while the process is up; `/health/ready` also checks PostgreSQL.
+
 ## Layout
 
 ```

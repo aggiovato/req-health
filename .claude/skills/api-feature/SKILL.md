@@ -18,13 +18,17 @@ Follow `.claude/rules/api-architecture.md`; this skill is the step-by-step. Load
    - `models.rs` — records and newtype ids.
    - `errors.rs` — `#[derive(thiserror::Error)] enum <Feature>Error` + `From<…> for AppError`
      with a stable code per variant.
-   - `repository.rs` — `pub trait <Feature>Repository: Send + Sync` with async methods in the
-     feature's types.
+   - `repository.rs` — `pub trait <Feature>Repository: Clone + Send + Sync + 'static` whose
+     methods return `impl Future<Output = Result<…, StorageError>> + Send`, in the feature's
+     types (implementations write them as `async fn`).
    - `repository_pg.rs` — `Pg<Feature>Repository { pool: PgPool }` implementing it with
      `query_as!`.
-   - `service.rs` — `<Feature>Service` holding `Arc<dyn <Feature>Repository>` (and clock, runner
-     handle…); one method per use case.
-   - `mappers.rs` — records → contract types.
+   - `service.rs` — `<Feature>Service<R>` generic over its repositories (no `dyn`, no
+     `async-trait`): `state.rs` names the PostgreSQL types, tests the fakes. One method per use
+     case.
+   - `fake.rs` (`#[cfg(test)]`) — the in-memory repository the service tests use.
+   - `mappers.rs` — contract requests → validated values (`TryFrom`, errors are
+     `ValidationError`) and records → contract types.
    - `handlers.rs` — one `async fn` per endpoint: extractors → service → `(StatusCode, Json<_>)`.
    - `routes.rs` — `pub fn routes() -> Router<AppState>` with paths in brace syntax (`/{id}`).
    - `mod.rs` — `mod` declarations and `pub use routes::routes;` (plus types other features need).
@@ -41,12 +45,17 @@ Follow `.claude/rules/api-architecture.md`; this skill is the step-by-step. Load
 /// `POST /api/v1/projects/{id}/checks`: creates a check in the project.
 pub async fn create(
     State(state): State<AppState>,
-    Path(project_id): Path<ProjectId>,
-    Json(request): Json<CreateCheckRequest>,
+    ApiPath(project_id): ApiPath<Uuid>,
+    ApiJson(request): ApiJson<CreateCheckRequest>,
 ) -> Result<(StatusCode, Json<CheckResponse>), AppError> {
-    let check = state.checks.create(project_id, request.try_into()?).await?;
+    let check = state
+        .checks
+        .create(ProjectId(project_id), NewCheck::try_from(request)?)
+        .await?;
     Ok((StatusCode::CREATED, Json(check.into())))
 }
 ```
 
-The handler extracts, delegates and maps; nothing else.
+The handler extracts, delegates and maps; nothing else. `ApiJson`, `ApiPath` and `ApiQuery`
+(`http/extract.rs`) are Axum's extractors with their rejections turned into `AppError`, so a
+malformed request gets the same error body as any other failure.
