@@ -38,6 +38,7 @@ process) and a Leptos 0.8 panel compiled to WebAssembly. A personal tool first, 
 | `task clippy`                      | Clippy native and wasm32, workspace lints, zero warnings               |
 | `task deps`                        | cargo-deny (advisories, licences, bans, sources) + cargo-machete       |
 | `task lint`                        | `clippy` + `deps`                                                      |
+| `task cli -- <url> [rules]`        | Run `req-health-check` (`task cli -- --help` lists the rules)          |
 | `task test`                        | Tests of the native crates                                             |
 | `task build` / `build:web`         | Release API binary + Trunk build of the panel (`build:web` alone)      |
 | `task shots`                       | Impeccable screenshots of the running panel (desktop, tablet, phone)   |
@@ -63,7 +64,7 @@ CI (`SQLX_OFFLINE=true` against `.sqlx/`).
 - Conventional Commits, **header only**: `type(scope): summary`, lowercase, imperative, no body,
   **no `Co-Authored-By` or any trailer**, at most 100 characters. Types: `feat`, `fix`,
   `refactor`, `test`, `docs`, `chore`, `ci`, `build`, `perf`. Scopes: `api`, `web`, `domain`,
-  `contracts`, `db`, `runner`, `scheduler`, `events`, `ui`, `tooling`, `deps`, `release`.
+  `contracts`, `db`, `runner`, `cli`, `scheduler`, `events`, `ui`, `tooling`, `deps`, `release`.
   Example: `feat(runner): cap response bodies at 1 mib`. Enforced by the `commit-msg` hook
   (commitlint); `pre-commit` formats staged files (lint-staged: leptosfmt, rustfmt, taplo,
   Prettier).
@@ -83,8 +84,10 @@ CI (`SQLX_OFFLINE=true` against `.sqlx/`).
 crates/
   domain/      req-health-domain: pure rules (checks, assertions, evaluation, run lifecycle)
   contracts/   req-health-contracts: REST /api/v1 and SSE types (serde, native + wasm32)
+  runner/      req-health-runner: one HTTP observation within limits (reqwest), no verdicts
 apps/
-  api/         req-health-api: Axum API, SSE, runner, scheduler; PostgreSQL via SQLx
+  api/         req-health-api: Axum API, SSE, scheduler; PostgreSQL via SQLx
+  cli/         req-health-cli: `req-health-check`, one check from the terminal
   web/         req-health-web: Leptos 0.8 CSR panel, built by Trunk (wasm32)
 ```
 
@@ -92,7 +95,9 @@ apps/
 | ----------- | ---------------------------------------------------- |
 | `domain`    | nothing with I/O, async, HTTP, SQL or UI             |
 | `contracts` | `domain`, `serde`                                    |
-| `api`       | `domain`, `contracts`, Axum, Tokio, SQLx, reqwest    |
+| `runner`    | `domain`, reqwest, Tokio                             |
+| `api`       | `domain`, `contracts`, `runner`, Axum, Tokio, SQLx   |
+| `cli`       | `domain`, `runner`, clap, Tokio                      |
 | `web`       | `contracts` (`domain` for pure helpers only), Leptos |
 
 Inside the API each feature (`projects`, `checks`, `runs`) is a folder with **one file per

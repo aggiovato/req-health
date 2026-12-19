@@ -14,9 +14,11 @@ without reading the others.
 
 | Crate              | May depend on                                            |
 | ------------------ | -------------------------------------------------------- |
-| `crates/domain`    | `std` and small pure crates (`serde` for derives, ids)   |
+| `crates/domain`    | `std` and small pure crates (`serde_json`, `url`, ids)   |
 | `crates/contracts` | `domain`, `serde`; compiles for wasm32                   |
-| `apps/api`         | `domain`, `contracts`, Axum, Tokio, SQLx, reqwest        |
+| `crates/runner`    | `domain`, reqwest, Tokio; observes, never judges         |
+| `apps/api`         | `domain`, `contracts`, `runner`, Axum, Tokio, SQLx       |
+| `apps/cli`         | `domain`, `runner`, clap, Tokio                          |
 | `apps/web`         | `contracts` (and `domain` only for pure helpers), Leptos |
 
 `domain` never sees HTTP, SQL, clocks or async. The evaluator (an observed response + the check's
@@ -44,7 +46,8 @@ features/<feature>/
   models.rs               records and value types of the feature
   mappers.rs              records ↔ contract types (when there is more than a field copy)
   errors.rs               the feature's error enum (`thiserror`), converted into `AppError`
-runner/                   HTTP execution of a check: limits, timeout, body cap, measurement
+runner/                   queueing and concurrency around `req-health-runner` (the HTTP part
+                          — limits, timeout, body cap, measurement — is that crate)
 scheduler/                due checks → queued runs; recovery after restart
 events/                   SSE fan-out (broadcast), event types from `contracts`
 ```

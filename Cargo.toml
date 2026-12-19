@@ -3,10 +3,10 @@
 # is one line. A dependency enters only with the first code that uses it (cargo-machete checks).
 [workspace]
 resolver = "3"
-members = ["crates/domain", "crates/contracts", "apps/api", "apps/web"]
+members = ["crates/domain", "crates/contracts", "crates/runner", "apps/api", "apps/cli", "apps/web"]
 # `cargo run` / `cargo test` without `-p` stay on the native crates; the web crate builds for
 # wasm32 through Trunk (`task dev:web`, `task build`).
-default-members = ["crates/domain", "crates/contracts", "apps/api"]
+default-members = ["crates/domain", "crates/contracts", "crates/runner", "apps/api", "apps/cli"]
 
 [workspace.package]
 version = "0.0.0"
@@ -16,14 +16,24 @@ repository = "https://github.com/aggiovato/req-health"
 publish = false
 
 [workspace.dependencies]
-# Internal crates join as `req-health-domain = { path = "crates/domain" }` and
-# `req-health-contracts = { path = "crates/contracts" }` with their first user.
+# Internal crates (`req-health-contracts = { path = "crates/contracts" }` joins with its first
+# user).
+req-health-domain = { path = "crates/domain" }
+req-health-runner = { path = "crates/runner" }
 
-# API (native)
+# Domain (pure)
+serde_json = "1"
+url = "2.5"
+
+# Runner, API and CLI (native)
 anyhow = "1"
 axum = "0.8.9"
+clap = { version = "4.6", features = ["derive"] }
+# rustls (aws-lc-rs) and HTTP/2 only: no system proxy, so a check measures the target itself, not
+# whatever HTTP(S)_PROXY points at.
+reqwest = { version = "0.13.5", default-features = false, features = ["http2", "rustls"] }
 thiserror = "2"
-tokio = { version = "1.54", features = ["macros", "net", "rt-multi-thread", "signal"] }
+tokio = { version = "1.54", features = ["macros", "net", "rt-multi-thread", "signal", "time"] }
 tower-http = { version = "0.7", features = ["trace"] }
 tracing = "0.1"
 tracing-subscriber = { version = "0.3", features = ["env-filter", "fmt"] }

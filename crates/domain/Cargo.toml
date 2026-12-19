@@ -9,6 +9,9 @@ publish.workspace = true
 
 # No I/O, no async runtime, no web framework: the domain compiles for the API and for wasm32.
 [dependencies]
+serde_json.workspace = true
+thiserror.workspace = true
+url.workspace = true
 
 [lints]
 workspace = true

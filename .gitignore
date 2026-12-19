@@ -23,6 +23,7 @@ docs/
 **/.impeccable/critique/
 **/.impeccable/reference/
 **/.impeccable/config.local.json
+**/.impeccable/hook.cache.json
 
 # Tests and coverage
 coverage/

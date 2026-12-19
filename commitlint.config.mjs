@@ -23,6 +23,7 @@ export default {
         'contracts',
         'db',
         'runner',
+        'cli',
         'scheduler',
         'events',
         'ui',

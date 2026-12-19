@@ -21,6 +21,9 @@ Adapted from the owner's portfolio, super3t and q-barbaridad rules. Always apply
 7. **One change, one purpose.** No mixing features, refactors and dependency bumps.
 8. **Comments in English**, explaining why (constraints, invariants, quirks). Public items get a
    `///` doc; each module starts with a `//!` line saying what it owns. No commented-out code.
+   Spanish appears only in user-facing strings (string literals, clap `about`/`help` attributes,
+   Leptos `view!` text), never in a comment or doc comment, even where a tool reads doc comments
+   as copy.
 
 Hard failures: `unwrap()` in shipped code · a silent `#[allow]` (use `#[expect(…, reason = "…")]`)
 · a layer doing another layer's job · user-visible copy duplicated instead of shared · an

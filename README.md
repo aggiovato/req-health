@@ -25,11 +25,23 @@ task check   # what CI runs: formatting, clippy, dependency checks, tests, relea
 
 `task` alone lists every task.
 
+## Checking an endpoint from the terminal
+
+```sh
+task cli -- https://api.example.com/products --json --field-type /data=array --warn-ms 500
+```
+
+It prints one line per rule and exits with 0 (passed, warnings allowed), 1 (failed), 2 (invalid
+arguments) or 3 (no usable response: timeout, DNS, connection, TLS, body too large).
+`task cli -- --help` lists every rule.
+
 ## Layout
 
 ```
 crates/domain      pure rules: checks, assertions, evaluation, run lifecycle
 crates/contracts   REST and SSE types shared by the API and the panel
-apps/api           Axum API, runner and scheduler (PostgreSQL via SQLx)
+crates/runner      one HTTP observation within limits (timeout, body cap, no redirects)
+apps/api           Axum API and scheduler (PostgreSQL via SQLx)
+apps/cli           req-health-check: one check from the terminal
 apps/web           Leptos panel (client-side rendering, Trunk)
 ```
