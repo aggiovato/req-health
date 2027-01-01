@@ -41,7 +41,7 @@ jobs:
           fetch-depth: 0
       - uses: ./.github/actions/setup-node
       - run: pnpm format:check
-      - uses: taiki-e/install-action@17db32337b3715288dea8304bf85edea507ed2df # v2.91.4
+      - uses: taiki-e/install-action@f3a5dec8ce3745cc672898b7480dc5425573cb87 # v2.91.8
         with:
           tool: taplo@0.10.0
       - run: taplo fmt --check
